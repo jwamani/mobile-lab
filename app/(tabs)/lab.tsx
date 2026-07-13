@@ -1,11 +1,10 @@
-import ParallaxScrollView from "@/components/parallax-scroll-view";
 import { ThemedText } from "@/components/themed-text";
 import { ThemedView } from "@/components/themed-view";
 import { Image } from "expo-image";
-import { Button, StyleSheet, View, Text } from "react-native";
-import { Gesture, GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler';
-import Animated, { useSharedValue, useAnimatedStyle, runOnJS } from "react-native-reanimated";
 import { useState } from "react";
+import { Button, StyleSheet, Text, View } from "react-native";
+import { Gesture, GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler';
+import Animated, { runOnJS, useAnimatedStyle, useSharedValue } from "react-native-reanimated";
 
 export default function LabScreen() {
 
@@ -21,7 +20,6 @@ export default function LabScreen() {
         runOnJS(updatePositionOnJS)(e.translationX, e.translationY);
     });
 
-    
 
     // --- UI-thread version (Reanimated worklet, no JS involved per-frame) ---
     const translateX = useSharedValue(0);
@@ -48,14 +46,13 @@ export default function LabScreen() {
         }
     };
     return (
-        <ParallaxScrollView
-            headerBackgroundColor={{ light: "#ccc", dark: "#0ce" }}
-            headerImage={
-                <Image
-                    source={require("@/assets/images/islamic-new-year-bro.svg")}
-                    style={styles.islamImage}
-                />}>
-            <ThemedView>
+        <View style={styles.container}>
+            <Image
+                source={require("@/assets/images/islamic-new-year-bro.svg")}
+                style={styles.islamImage}
+            />
+
+            <ThemedView style={{  top: 50}}>
                 <ThemedText type="title">
                     Welcome here to labs
                 </ThemedText>
@@ -81,7 +78,9 @@ export default function LabScreen() {
                     <Button title="Block JS thread for 3s" onPress={() => blockJSThread(3000)} />
                 </View>
             </GestureHandlerRootView>
-        </ParallaxScrollView>
+        </View>
+
+
     )
 }
 
@@ -90,10 +89,11 @@ const styles = StyleSheet.create({
         height: 250,
         width: 250,
         position: 'absolute',
-        bottom: 0,
+        top: 70,
         left: 100,
     },
     container: { flex: 1, justifyContent: 'center', alignItems: 'center', gap: 40 },
     label: { fontSize: 14, marginBottom: 10 },
     box: { width: 80, height: 80, borderRadius: 12 },
+    screen: {}
 })
