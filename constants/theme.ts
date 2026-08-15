@@ -3,6 +3,7 @@
  * There are many other ways to style your app. For example, [Nativewind](https://www.nativewind.dev/), [Tamagui](https://tamagui.dev/), [unistyles](https://reactnativeunistyles.vercel.app), etc.
  */
 
+import { DarkTheme, DefaultTheme, type Theme } from '@react-navigation/native';
 import { Platform } from 'react-native';
 
 const tintColorLight = '#0a7ea4';
@@ -24,6 +25,29 @@ export const Colors = {
         icon: '#9BA1A6',
         tabIconDefault: '#9BA1A6',
         tabIconSelected: tintColorDark,
+    },
+};
+
+/**
+ * React Navigation themes, derived from the app's `Colors` so the navigator's
+ * background always matches the screens. This is what prevents the white flash
+ * during screen transitions: the native stack paints incoming screens against
+ * `colors.background`, so it must equal the app's real background color.
+ */
+export const NavigationTheme: Record<'light' | 'dark', Theme> = {
+    light: {
+        ...DefaultTheme,
+        colors: {
+            ...DefaultTheme.colors,
+            background: Colors.light.background,
+        },
+    },
+    dark: {
+        ...DarkTheme,
+        colors: {
+            ...DarkTheme.colors,
+            background: Colors.dark.background,
+        },
     },
 };
 
