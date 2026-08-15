@@ -1,8 +1,11 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native';
+import { ThemeProvider } from '@react-navigation/native';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import * as SystemUI from 'expo-system-ui';
+import { useEffect } from 'react';
 import 'react-native-reanimated';
 
+import { Colors, NavigationTheme } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 
 export const unstable_settings = {
@@ -12,8 +15,12 @@ export const unstable_settings = {
 export default function RootLayout() {
     const colorScheme = useColorScheme();
 
+    useEffect(() => {
+        SystemUI.setBackgroundColorAsync(Colors[colorScheme ?? 'light'].background);
+    }, [colorScheme]);
+
     return (
-        <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
+        <ThemeProvider value={colorScheme === 'dark' ? NavigationTheme.dark : NavigationTheme.light}>
             <Stack>
                 <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
                 <Stack.Screen name="routes-list" options={{ title: 'Routes' }} />
