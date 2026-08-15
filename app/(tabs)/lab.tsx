@@ -5,6 +5,7 @@ import { useState } from "react";
 import { Button, StyleSheet, Text, View } from "react-native";
 import { Gesture, GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler';
 import Animated, { runOnJS, useAnimatedStyle, useSharedValue } from "react-native-reanimated";
+import { useThemeColor } from "@/hooks/use-theme-color";
 
 export default function LabScreen() {
 
@@ -45,8 +46,11 @@ export default function LabScreen() {
             // synchronous spin — freezes JS thread event loop
         }
     };
+
+    const backgroundColor = useThemeColor({}, 'background');
+
     return (
-        <View style={styles.container}>
+        <View style={[styles.container, { backgroundColor }]}>
             <Image
                 source={require("@/assets/images/islamic-new-year-bro.svg")}
                 style={styles.islamImage}
