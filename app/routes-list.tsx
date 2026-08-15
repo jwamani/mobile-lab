@@ -9,6 +9,7 @@ const DESTINATIONS = [
     { href: '/explore', label: 'Explore' },
     { href: '/lab', label: 'Lab' },
     { href: '/modal', label: 'Modal' },
+    {href: '/transitions', label: 'Transitions'},
 ] as const;
 
 export default function RoutesListScreen() {

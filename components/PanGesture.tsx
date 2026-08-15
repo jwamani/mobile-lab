@@ -21,7 +21,7 @@ export const PanGesture = ({ width, height }: GestureProps) => {
     console.log({ width, height });
 
     const boundX = width - CARD_WIDTH;
-    const boundY = height - CARD_HEIGHT - 11
+    const boundY = height - CARD_HEIGHT;
     const translateX = useSharedValue(0)
     const translateY = useSharedValue(0)
     const prevTranslationX = useSharedValue(0);
