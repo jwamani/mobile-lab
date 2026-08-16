@@ -1,0 +1,49 @@
+import {
+    Group,
+    Image,
+    useImage,
+} from "@shopify/react-native-skia";
+import { useEffect } from "react";
+import { Easing, useDerivedValue, useSharedValue, withRepeat, withTiming } from "react-native-reanimated";
+
+export type FlowersProps = {
+    width: number;
+    height: number;
+    /** Duration of one full scroll loop in ms. Default 4000. */
+    duration?: number;
+};
+
+/**
+ * Renders the flowers asset scrolling downward forever. Content-only (no own
+ * Canvas) so it can be composed inside the same canvas as the glass.
+ *
+ * Two copies of the image are stacked (y=0 and y=-height) inside a Group whose
+ * translate animates 0 -> height. Because the pattern repeats every `height`
+ * pixels, the wrap is seamless.
+ */
+export const Flowers = ({ width, height, duration = 7000 }: FlowersProps) => {
+    const image = useImage(require("@/components/assets/flowers.jpg"));
+    const progress = useSharedValue(0);
+
+    useEffect(() => {
+        progress.value = 0;
+        progress.value = withRepeat(
+            withTiming(1, { duration, easing: Easing.linear }),
+            -1,
+            false
+        );
+    }, [progress, duration]);
+
+    const transform = useDerivedValue(() => [{ translateY: progress.value * height }]);
+
+    if (!image) {
+        return null;
+    }
+
+    return (
+        <Group transform={transform}>
+            <Image image={image} x={0} y={0} width={width} height={height} fit="cover" />
+            <Image image={image} x={0} y={-height} width={width} height={height} fit="cover" />
+        </Group>
+    );
+};
