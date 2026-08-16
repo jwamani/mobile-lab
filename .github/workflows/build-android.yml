@@ -1,0 +1,122 @@
+name: Build Android
+
+on:
+    workflow_dispatch:
+        inputs:
+            profile:
+                description: "Build profile"
+                required: true
+                default: "development"
+                type: choice
+                options:
+                    - development
+                    - preview
+
+env:
+    # Only build for arm64 (modern phones) -- cuts native compile time ~3x
+    ORG_GRADLE_PROJECT_reactNativeArchitectures: arm64-v8a
+
+jobs:
+    build:
+        name: Build Android (${{ inputs.profile }})
+        runs-on: ubuntu-latest
+        timeout-minutes: 30
+
+        steps:
+            - name: Checkout repository
+              uses: actions/checkout@v4
+
+            - name: Set up pnpm
+              uses: pnpm/action-setup@v4
+              with:
+                  version: 9
+
+            - name: Set up Node.js
+              uses: actions/setup-node@v4
+              with:
+                  node-version: 24
+                  cache: "pnpm"
+
+            - name: Set up JDK 17
+              uses: actions/setup-java@v4
+              with:
+                  distribution: "temurin"
+                  java-version: "17"
+
+            - name: Cache Gradle
+              uses: actions/cache@v4
+              with:
+                  path: |
+                      ~/.gradle/caches
+                      ~/.gradle/wrapper
+                  key: gradle-${{ runner.os }}-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
+                  restore-keys: gradle-${{ runner.os }}-
+
+            - name: Install dependencies
+              run: pnpm install --frozen-lockfile
+
+            - name: Expo prebuild
+              run: npx expo prebuild --platform android --clean
+
+            # Restrict to arm64 only -- applies to both Java and CMake (native C++) builds
+            - name: Filter ABI to arm64
+              run: echo "reactNativeArchitectures=arm64-v8a" >> android/gradle.properties
+
+            # ---- Signing setup (preview only) ----
+            - name: Decode keystore
+              if: inputs.profile == 'preview'
+              working-directory: android/app
+              run: echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 -d > mobile-lab.keystore
+
+            - name: Configure signing (preview)
+              if: inputs.profile == 'preview'
+              working-directory: android
+              run: |
+                  cat >> gradle.properties <<EOF
+                  MOBILE_LAB_STORE_FILE=mobile-lab.keystore
+                  MOBILE_LAB_STORE_PASSWORD=${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+                  MOBILE_LAB_KEY_ALIAS=${{ secrets.ANDROID_KEY_ALIAS }}
+                  MOBILE_LAB_KEY_PASSWORD=${{ secrets.ANDROID_KEY_PASSWORD }}
+                  EOF 
+
+                  # Inject signingConfigs into app/build.gradle
+                  sed -i '/android {/a \
+                      signingConfigs {\
+                          release {\
+                              storeFile file(MOBILE_LAB_STORE_FILE)\
+                              storePassword MOBILE_LAB_STORE_PASSWORD\
+                              keyAlias MOBILE_LAB_KEY_ALIAS\
+                              keyPassword MOBILE_LAB_KEY_PASSWORD\
+                          }\
+                      }' app/build.gradle
+
+                  # Point release buildType to our signing config
+                  sed -i 's/signingConfig signingConfigs.debug/signingConfig signingConfigs.release/' app/build.gradle
+
+            # ---- Build ----
+            - name: Build development APK
+              if: inputs.profile == 'development'
+              working-directory: android
+              run: ./gradlew :app:assembleDebug -x lint -x lintVitalRelease -x test --build-cache --parallel --no-daemon
+
+            - name: Build preview APK
+              if: inputs.profile == 'preview'
+              working-directory: android
+              run: ./gradlew :app:assembleRelease -x lint -x lintVitalRelease -x test --build-cache --parallel --no-daemon
+
+            # ---- Upload ----
+            - name: Upload development APK
+              if: inputs.profile == 'development'
+              uses: actions/upload-artifact@v4
+              with:
+                  name: mobile-lab-development
+                  path: android/app/build/outputs/apk/debug/*.apk
+                  retention-days: 14
+
+            - name: Upload preview APK
+              if: inputs.profile == 'preview'
+              uses: actions/upload-artifact@v4
+              with:
+                  name: mobile-lab-preview
+                  path: android/app/build/outputs/apk/release/*.apk
+                  retention-days: 30
