@@ -20,6 +20,7 @@ import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import {
     ReduceMotion,
     useDerivedValue,
+    useSharedValue,
     withSpring,
 } from "react-native-reanimated";
 
@@ -162,7 +163,7 @@ vec4 main(vec2 fragCoord) {
 }
 `;
 
-const r = 55;
+const r = 30;
 
 interface SceneProps {
     filter?: (shader: SkShader) => SkImageFilter;
@@ -177,6 +178,10 @@ export const Scene = ({
     const { width, height } = size;
     const props = useButtonGroup({ width, height }, r);
     const { progress, c1, box, bounds } = props;
+
+    // Track intended target (0 or 1) separately from animated progress.
+    // This prevents rapid taps from reading mid-animation values.
+    const target = useSharedValue(0);
 
     const uniforms = useDerivedValue(() => {
         return {
@@ -241,8 +246,10 @@ export const Scene = ({
     });
 
     const gesture = Gesture.Tap().onEnd(() => {
-        progress.value = withSpring(progress.value === 0 ? 1 : 0, {
-            duration: 1000,
+        const next = target.value === 0 ? 1 : 0;
+        target.value = next;
+        progress.value = withSpring(next, {
+            duration: 2000,
             dampingRatio: 0.5,
             overshootClamping: false,
             reduceMotion: ReduceMotion.System,

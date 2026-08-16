@@ -78,12 +78,12 @@ const IconButton = ({ c, r, progress: p, icon1, icon2 }: IconButtonProps) => {
         <Group transform={transform}>
             <Group opacity={p2}>
                 <Blur blur={blur1} />
-                <Icon name={icon1} size={r * 2} />
+                <Icon name={icon1} size={r} />
             </Group>
             {icon2 && (
                 <Group opacity={p1}>
                     <Blur blur={blur2} />
-                    <Icon name={icon2} size={r * 2} />
+                    <Icon name={icon2} size={r} />
                 </Group>
             )}
         </Group>

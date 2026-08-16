@@ -1,4 +1,4 @@
-import { Canvas, Circle, Group, Line, Path, Skia, vec, type SkPoint } from "@shopify/react-native-skia";
+import { Circle, Group, Line, Path, Skia, vec } from "@shopify/react-native-skia";
 import React from "react";
 
 export type IconName = "plus" | "credit-card" | "search" | "more";
@@ -6,11 +6,10 @@ export type IconName = "plus" | "credit-card" | "search" | "more";
 interface IconProps {
     name: IconName;
     size: number;
-    position?: SkPoint;
 }
 
-export const Icon = ({ name, size, position }: IconProps) => {
-    const center = vec(size, size);
+export const Icon = ({ name, size }: IconProps) => {
+    const center = vec(0, 0); // Draw at origin; parent handles positioning
     const strokeWidth = size * 0.15;
     const radius = size * 0.35;
 
@@ -100,11 +99,5 @@ export const Icon = ({ name, size, position }: IconProps) => {
         }
     };
 
-    return (
-        <Canvas style={{ width: size * 2, height: size * 2 }}>
-            <Group transform={[{ translateX: (position?.x ?? 0) - size }, { translateY: (position?.y ?? 0) - size }]}>
-                {drawIcon()}
-            </Group>
-        </Canvas>
-    );
+    return drawIcon();
 };
